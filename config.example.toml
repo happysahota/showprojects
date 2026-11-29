@@ -1,0 +1,17 @@
+# Example configuration for showprojects.
+# Copy your real one to the platform config dir (see README) — this file is a template only.
+
+roots = [
+    "C:/Users/you/Projects",
+]
+
+ignore = ["node_modules", ".git", "venv", ".venv", "__pycache__", "build", "dist", ".tox", ".cache"]
+
+[llm]
+# openai covers OpenAI, Ollama, LM Studio, OpenRouter (chat-completions compatible).
+provider = "openai"
+model = "gpt-4o-mini"
+# For local models: base_url = "http://localhost:11434/v1"
+base_url = ""
+# Name of the env var holding the API key. The key itself is never stored on disk.
+api_key_env = "SHOWPROJECTS_API_KEY"

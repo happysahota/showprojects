@@ -1,0 +1,23 @@
+# .venv
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+
+# Claude Code local settings
+.claude/
+
+# Local caches and anything secret-shaped
+cache.json
+*.json.bak
+.env
+.env.*
+*.pem
+*.key

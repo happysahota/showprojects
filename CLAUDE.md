@@ -12,4 +12,6 @@ Providers (phase 4): define a Provider interface with summarize(evidence) -> {su
 
 Secrets: never commit secrets. Add .gitignore, config.example.toml, and a gitleaks pre-commit hook.
 
+Git: never commit or push anything yourself. The user reviews and commits. Prepare the changes and suggest a commit message only.
+
 Phases: 1 skeleton and config, 2 deterministic extraction, 3 cache and fingerprint, 4 evidence builder and providers, 5 find, 6 packaging and first-run setup, 7 README, LICENSE (MIT) and CI test matrix across OSes and Python 3.10 to 3.13, 8 tag-triggered PyPI release with trusted publishing. Finish and test each phase before starting the next.

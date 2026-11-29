@@ -60,6 +60,24 @@ Descriptions come from one provider over plain HTTP:
 | `anthropic` | Anthropic API (and compatible proxies via `base_url`) |
 | `none` | No LLM — short generated descriptions instead |
 
+**Local Ollama** — set `base_url = "http://localhost:11434/v1"`; no API key needed (leave
+`api_key_env` pointing at an unset variable).
+
+**Ollama Cloud** — set `base_url = "https://ollama.com/v1"` and pick a cloud model:
+
+```toml
+[llm]
+provider = "openai"
+base_url = "https://ollama.com/v1"
+model = "z-ai/glm-4.6"
+api_key_env = "SHOWPROJECTS_OLLAMA_KEY"
+```
+
+Create the key at ollama.com → account → API keys, then
+`setx SHOWPROJECTS_OLLAMA_KEY "your-key"` and open a **new** terminal (`setx` doesn't affect the
+current one). Any auth-requiring OpenAI-compatible endpoint follows the same pattern:
+`base_url` + env var key.
+
 With no provider configured, or when a call fails, you still get a one-line description
 (stack + structure), the entry is marked *provisional*, and it retries on the next run. Provider
 errors never crash the tool.

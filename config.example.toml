@@ -11,7 +11,10 @@ ignore = ["node_modules", ".git", "venv", ".venv", "__pycache__", "build", "dist
 # openai covers OpenAI, Ollama, LM Studio, OpenRouter (chat-completions compatible).
 provider = "openai"
 model = "gpt-4o-mini"
-# For local models: base_url = "http://localhost:11434/v1"
+# Local Ollama:        base_url = "http://localhost:11434/v1"   (no API key needed)
+# Ollama Cloud (GLM):  base_url = "https://ollama.com/v1", e.g. model = "z-ai/glm-4.6"
+# LM Studio:           base_url = "http://localhost:1234/v1"
+# OpenRouter:          base_url = "https://openrouter.ai/api/v1"
 base_url = ""
 # Name of the env var holding the API key. The key itself is never stored on disk.
 api_key_env = "SHOWPROJECTS_API_KEY"

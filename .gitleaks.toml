@@ -1,0 +1,8 @@
+# Defaults from https://github.com/gitleaks/gitleaks + repo-specific allowlist.
+[extend]
+useDefault = true
+
+# Fake tokens in test fixtures that exist to prove redaction works — not secrets.
+[[rules.allowlist]]
+path = '''^tests/test_evidence\.py$'''
+description = "intentional fake secrets in redaction test fixtures"

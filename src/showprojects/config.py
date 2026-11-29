@@ -76,6 +76,14 @@ def _parse(data: dict) -> Config:
     )
 
 
+def try_load(path: Path | None = None) -> Config | None:
+    """Load the config if it exists, else None. Never prompts, never writes."""
+    path = path or config_path()
+    if not path.exists():
+        return None
+    return _parse(_load(path.read_bytes()))
+
+
 def load_or_create(path: Path | None = None, prompt_fn=DEFAULT_PROMPT_FN) -> Config:
     """Load the config, or run first-run setup and write it."""
     path = path or config_path()

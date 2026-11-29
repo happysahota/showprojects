@@ -25,6 +25,17 @@ showprojects
 On first run it asks for your projects folder and an LLM provider, writes the config, and lists
 every project. From then on every run is automatic.
 
+To change settings later, or set up the LLM properly, re-run setup at any time:
+
+```bash
+showprojects setup
+```
+
+It prompts for the projects folder and LLM settings (provider, model, base URL, env-var name for
+the API key), showing your current values as defaults — press Enter to keep one. It only writes
+the config; run `showprojects` to rescan. To use more than one projects folder, add folders to
+the `roots` list.
+
 Search across all your projects:
 
 ```bash
@@ -37,7 +48,8 @@ match.
 ## Configuration
 
 Config lives in the standard platform location (`platformdirs.user_config_dir("showprojects")`)
-and looks like `config.example.toml`:
+and looks like `config.example.toml`. `showprojects setup` writes it interactively; edit it by
+hand whenever:
 
 ```toml
 roots = [ "C:/Users/you/Projects" ]   # each folder is scanned for direct subfolders
@@ -81,6 +93,10 @@ current one). Any auth-requiring OpenAI-compatible endpoint follows the same pat
 With no provider configured, or when a call fails, you still get a one-line description
 (stack + structure), the entry is marked *provisional*, and it retries on the next run. Provider
 errors never crash the tool.
+
+Verify the LLM connection with one tiny real call: `showprojects ping` prints the provider,
+model, URL and whether the API-key env var is set in this shell, then reports the response and
+latency — or the failure with a targeted hint (unset env var, Ollama not running, wrong base_url).
 
 ## Privacy
 

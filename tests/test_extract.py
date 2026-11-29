@@ -57,8 +57,22 @@ def test_requirements_txt(tmp_path):
 def test_unknown_stack_fallback(tmp_path):
     root = make_project(tmp_path, files={"src/main.rs": "fn main() {}"})
     e = extract(root)
-    assert e["stack"] == "" and e["description"] == "Project folder"
-    assert e["keywords"] == ["proj"]
+    assert e["stack"] == "" and e["description"] == "1 Rust file"
+    assert e["keywords"] == ["proj", "main.rs"]
+
+
+def test_no_manifest_describes_file_types(tmp_path):
+    root = make_project(tmp_path, files={"vision.py": "x = 1", "a.png": "", "b.jpg": ""})
+    e = extract(root)
+    assert e["description"] == "2 images, 1 Python file"
+    assert e["keywords"] == ["proj", "a.png", "b.jpg", "vision.py"]
+
+
+def test_lone_python_docstring(tmp_path):
+    root = make_project(tmp_path, files={"one.py": '"""Screenshot analysis demo."""\nx = 1\n'})
+    e = extract(root)
+    assert e["description"] == "Screenshot analysis demo. (1 Python file)"
+    assert e["keywords"] == ["proj", "one.py"]
 
 
 def test_fingerprint_ignores_code_edits(tmp_path):

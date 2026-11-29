@@ -1,4 +1,4 @@
-# showprojects
+# Show Projects
 
 A terminal catalog of your coding projects. Run `showprojects` in any folder-tree you point it
 at, and it prints one block per project: a one-line description, the tech stack, when you last
@@ -98,12 +98,43 @@ Verify the LLM connection with one tiny real call: `showprojects ping` prints th
 model, URL and whether the API-key env var is set in this shell, then reports the response and
 latency — or the failure with a targeted hint (unset env var, Ollama not running, wrong base_url).
 
-## Privacy
+## Privacy & secrets
 
-- The API key is read from the env var named in `api_key_env`; nothing secret is written to disk.
-- Evidence sent to any provider (local ones included) never includes `.env`, `*.pem`, `*.key`,
-  `secrets*` or `credentials*` files, and token-like strings are redacted first.
-- The cache is a plain JSON file storing paths, fingerprints, summaries and keywords.
+Show Projects is local-first, but when an LLM provider is configured it sends *evidence* to that
+provider. Here is exactly what crosses the line:
+
+**Read locally, never sent anywhere**
+
+- File names and folder structure (for fingerprints, stacks, and fallback descriptions).
+- Manifest files: `package.json`, `pyproject.toml`, `requirements.txt`, `build.gradle`.
+- Config and cache files read from their own platform locations only.
+
+**Read locally and sent to the LLM provider** (only when a provider other than `none` is
+configured, and only for new or changed projects)
+
+- A summary of the project: folder name, dependency names from manifests, the directory tree
+  (2–3 levels), and the first ~120 lines each of up to 4 Python files — a few KB in total.
+- Never sent: `.env`, `.env.local`, `.env.production`, files starting with `secrets` or
+  `credentials`, files ending in `.pem`, `.key`, `.p12`, `.pfx`. In everything else,
+  token-like strings (API keys, bearer tokens, long passwords) are redacted to `[REDACTED]`.
+- Images, binaries and non-Python files are not read.
+
+**Fully local mode** — set `provider = "none"` in the `[llm]` section and nothing ever leaves
+the machine; descriptions come from the stack + file-structure heuristic, e.g.
+`2 images, 1 Python file`.
+
+### Safeguarding your keys
+
+- The config file stores only the env-var **name** (`api_key_env`), never the key itself.
+  Keep it that way — don't paste keys into `config.toml`.
+- The key lives in an environment variable and is used only as the auth header to the endpoint
+  in `base_url`. It is written nowhere else (not to the cache, not to logs).
+- Prefer cloud providers like Ollama Cloud with a dedicated key rather than reusing a high-privilege
+  account token; revoke and rotate if it ever lands in a shell history or screenshot.
+- For sensitive work, keep secrets only in files that match the skip list above (`.env`,
+  `*.pem`, `*.key`, `secrets*`, `credentials*`), or use `provider = "none"`.
+- The redaction is pattern-based, not bulletproof: a password in plain code inside a
+  normally-named file can still be included in evidence. When in doubt, run with `provider = "none"`.
 
 ## How refresh works
 

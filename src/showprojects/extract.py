@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import os
@@ -148,6 +149,45 @@ def detect_stack(project_dir: Path, files: list[Path]) -> str | None:
     return " + ".join(deduped) if deduped else None
 
 
+EXT_NAMES = {
+    ".py": "Python file", ".js": "JavaScript file", ".ts": "TypeScript file",
+    ".jsx": "JavaScript file", ".tsx": "TypeScript file", ".java": "Java file",
+    ".c": "C file", ".cpp": "C++ file", ".rs": "Rust file", ".go": "Go file",
+    ".rb": "Ruby file", ".php": "PHP file", ".kt": "Kotlin file", ".cs": "C# file",
+    ".ipynb": "notebook", ".html": "HTML file", ".md": "Markdown file",
+    ".txt": "text file", ".pdf": "PDF", ".png": "image", ".jpg": "image",
+    ".jpeg": "image", ".gif": "image", ".svg": "image", ".webp": "image",
+    ".sh": "script", ".ps1": "script", ".bat": "script", ".sql": "SQL file",
+    ".json": "data file", ".toml": "config file", ".yaml": "config file",
+    ".yml": "config file", ".csv": "data file",
+}
+
+
+def describe_files(files: list[Path], project_dir: Path) -> str:
+    counts: dict[str, int] = {}
+    for f in files:
+        label = EXT_NAMES.get(f.suffix.lower(), f.suffix.lstrip(".").lower() or "other")
+        counts[label] = counts.get(label, 0) + 1
+    return ", ".join(
+        f"{n} {label}{'' if n == 1 else 's'}"
+        for label, n in sorted(counts.items(), key=lambda kv: -kv[1])
+    )
+
+
+def lone_python_docstring(files: list[Path], project_dir: Path) -> str | None:
+    """First line of the module docstring when the folder is a single .py file."""
+    if len(files) != 1 or files[0].suffix.lower() != ".py":
+        return None
+    try:
+        tree = ast.parse(files[0].read_bytes()[:64 * 1024])
+        doc = ast.get_docstring(tree)
+    except Exception:
+        return None
+    if not doc:
+        return None
+    return doc.strip().splitlines()[0][:100]
+
+
 def extract(project_dir: Path) -> dict:
     """Deterministic fallback description. Returns {stack, keywords, description}."""
     files = walk_files(project_dir)
@@ -164,9 +204,15 @@ def extract(project_dir: Path) -> dict:
         if top_dirs:
             description += f" ({', '.join(top_dirs)})"
     elif files:
-        description = "Project folder"
+        description = describe_files(files, project_dir)
+        hint = lone_python_docstring(files, project_dir)
+        if hint:
+            description = f"{hint} ({description})"
     else:
         description = "Empty folder"
     keywords = [project_dir.name, stack] if stack else [project_dir.name]
+    # file names help find in manifest-less folders, capped to keep JSON small
+    if not stack:
+        keywords += [f.name for f in sorted(files)[:3]]
     keywords = [k for k in keywords if k]
     return {"stack": stack or "", "keywords": keywords, "description": description}

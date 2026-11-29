@@ -95,7 +95,7 @@ def test_scan_provider_failure_keeps_provisional(tmp_path, monkeypatch):
                         lambda llm: FakeProvider(error=ProviderError("down")))
     result = runner.invoke(app, [])
     assert result.exit_code == 0  # never crashes on provider errors
-    assert "retry next run" in result.output
+    assert "retry next run" in " ".join(result.output.split())  # rich may wrap lines
     saved = json.loads(cache_file.read_text(encoding="utf-8"))
     assert saved[str(roots / "tool")]["provisional"] is True
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "showprojects"
-version = "0.1.0"
+version = "0.1.1"
 description = "List your project folders with a one-line description, stack, last-modified and full path."
 readme = "README.md"
 requires-python = ">=3.10"
